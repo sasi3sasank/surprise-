@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>A Special Surprise - New Year 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    /* Image upload helper */
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Audio Background Music -->
+  <audio id="bgm" loop volume="0.3">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Music Control Button -->
+  <div class="music-control">
+    <button id="musicToggle" title="Toggle Music">
+      <i class="fas fa-music"></i>
+    </button>
+  </div>
+
+  <!-- Particle background -->
+  <div class="particles"></div>
+
+  <!-- Screen 1: Landing Page -->
+  <div class="screen active">
+    <div class="stars-background"></div>
+    
+    <div class="content-wrapper">
+      <div class="fireworks"></div>
+      
+      <h1 class="main-title">
+        <span class="title-word">A</span>
+        <span class="title-word">Special</span>
+        <span class="title-word">Surprise</span>
+      </h1>
+      
+      <p class="subtitle">For the most important person</p>
+      <p class="subtitle-secondary">As 2025 comes to an end...</p>
+
+      <div class="hold-box">
+        <div class="hold-circle">
+          <div class="progress-ring"></div>
+          <div class="hold-text">
+            <div class="heart-icon">💝</div>
+            <p class="hold-hint">HOLD ME</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="help-text">↓ Hold the button for 2 seconds ↓</p>
+    </div>
+
+    <!-- Floating emojis -->
+    <div class="floating-emoji">🎉</div>
+    <div class="floating-emoji">✨</div>
+    <div class="floating-emoji">💫</div>
+    <div class="floating-emoji">🎊</div>
+  </div>
+
+  <!-- Screen 2: Messages -->
+  <div class="screen">
+    <h2>Beautiful Memories</h2>
+    <p class="subtitle-secondary">Click each one to reveal</p>
+    
+    <div class="cards">
+      <div class="card" data-index="0">
+        <i class="fas fa-heart"></i>
+        <p>Special Moments</p>
+      </div>
+      <div class="card" data-index="1">
+        <i class="fas fa-star"></i>
+        <p>Amazing Times</p>
+      </div>
+      <div class="card" data-index="2">
+        <i class="fas fa-smile"></i>
+        <p>Happy Memories</p>
+      </div>
+    </div>
+
+    <div class="messages hidden">
+      <div class="message-box">
+        <div class="message-emoji">💝</div>
+        <p class="message-text">Every moment with you is precious 💕</p>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="back-btn">← Back</button>
+      <button class="next-btn hidden">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Screen 3: Special Moments -->
+  <div class="screen">
+    <h2>✨ Special Moments ✨</h2>
+    <p class="subtitle-secondary">Moments that made us smile</p>
+    
+    <div class="moments-grid">
+      <div class="moment-card">
+        <div class="moment-image">
+          <i class="fas fa-handshake"></i>
+        </div>
+        <div class="moment-content">
+          <h4>First Meet</h4>
+          <p>The day everything started... 🌟</p>
+        </div>
+      </div>
+
+      <div class="moment-card">
+        <div class="moment-image">
+          <i class="fas fa-comments"></i>
+        </div>
+        <div class="moment-content">
+          <h4>Long Talks</h4>
+          <p>Hours of conversations that meant everything 💬</p>
+        </div>
+      </div>
+
+      <div class="moment-card">
+        <div class="moment-image">
+          <i class="fas fa-trophy"></i>
+        </div>
+        <div class="moment-content">
+          <h4>Small Wins</h4>
+          <p>Celebrating every little victory together 🎉</p>
+        </div>
+      </div>
+
+      <div class="moment-card">
+        <div class="moment-image">
+          <i class="fas fa-moon"></i>
+        </div>
+        <div class="moment-content">
+          <h4>Late Night Chats</h4>
+          <p>Midnight conversations under the stars 🌙</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="back-btn">← Back</button>
+      <button class="next-btn">Next →</button>
+    </div>
+  </div>
+
+  <!-- Screen 4: Amazing Times -->
+  <div class="screen">
+    <h2>💫 Amazing Times 💫</h2>
+    <p class="subtitle-secondary">Warmth and nostalgia</p>
+    
+    <div class="amazing-container">
+      <div class="quote-card">
+        <p class="quote-text">"Some moments didn't need photos,</p>
+        <p class="quote-text">they live perfectly in memory."</p>
+      </div>
+
+      <div class="memories-text">
+        <div class="fade-in-text">
+          <p>✨ Those laughs that couldn't stop...</p>
+        </div>
+        <div class="fade-in-text">
+          <p>💕 Those hugs that said everything...</p>
+        </div>
+        <div class="fade-in-text">
+          <p>🌟 Those looks that we understood...</p>
+        </div>
+        <div class="fade-in-text">
+          <p>🎊 Those times that felt forever...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="back-btn">← Back</button>
+      <button class="next-btn">Next →</button>
+    </div>
+  </div>
+
+  <!-- Screen 5: Happy Memories Gallery -->
+  <div class="screen">
+    <h2>🎨 Happy Memories 🎨</h2>
+    <p class="subtitle-secondary">Click to view next memory</p>
+    
+    <div class="gallery-container">
+      <div class="photo active">
+        <div class="photo-placeholder" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><defs><linearGradient id=%22grad%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22><stop offset=%220%25%22 style=%22stop-color:rgb(255,107,157);stop-opacity:0.8%22 /><stop offset=%22100%25%22 style=%22stop-color:rgb(196,69,105);stop-opacity:0.8%22 /></linearGradient></defs><rect width=%22400%22 height=%22300%22 fill=%22url(%23grad)%22/><text x=%22200%22 y=%22150%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Poppins%22>📸</text></svg>');">
+          <i class="fas fa-image"></i>
+        </div>
+        <p class="photo-caption">"The day everything felt right"</p>
+      </div>
+      <div class="photo">
+        <div class="photo-placeholder" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><defs><linearGradient id=%22grad2%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22><stop offset=%220%25%22 style=%22stop-color:rgb(102,126,234);stop-opacity:0.8%22 /><stop offset=%22100%25%22 style=%22stop-color:rgb(118,75,162);stop-opacity:0.8%22 /></linearGradient></defs><rect width=%22400%22 height=%22300%22 fill=%22url(%23grad2)%22/><text x=%22200%22 y=%22150%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Poppins%22>😄</text></svg>');">
+          <i class="fas fa-image"></i>
+        </div>
+        <p class="photo-caption">"Laughter we didn't plan"</p>
+      </div>
+      <div class="photo">
+        <div class="photo-placeholder" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><defs><linearGradient id=%22grad3%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22><stop offset=%220%25%22 style=%22stop-color:rgb(255,215,0);stop-opacity:0.8%22 /><stop offset=%22100%25%22 style=%22stop-color:rgb(255,107,157);stop-opacity:0.8%22 /></linearGradient></defs><rect width=%22400%22 height=%22300%22 fill=%22url(%23grad3)%22/><text x=%22200%22 y=%22150%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Poppins%22>✨</text></svg>');">
+          <i class="fas fa-image"></i>
+        </div>
+        <p class="photo-caption">"Memories that stayed"</p>
+      </div>
+      <div class="photo">
+        <div class="photo-placeholder" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22><defs><linearGradient id=%22grad4%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22><stop offset=%220%25%22 style=%22stop-color:rgb(118,75,162);stop-opacity:0.8%22 /><stop offset=%22100%25%22 style=%22stop-color:rgb(102,126,234);stop-opacity:0.8%22 /></linearGradient></defs><rect width=%22400%22 height=%22300%22 fill=%22url(%23grad4)%22/><text x=%22200%22 y=%22150%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Poppins%22>💕</text></svg>');">
+          <i class="fas fa-image"></i>
+        </div>
+        <p class="photo-caption">"Moments that matter most"</p>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="back-btn">← Back</button>
+      <button class="next-btn">Next →</button>
+    </div>
+  </div>
+
+  <!-- Screen 6: Counter -->
+  <div class="screen">
+    <h2>Did you know?</h2>
+    <div class="stats-container">
+      <div class="stat-box">
+        <div class="stat-number">365</div>
+        <p>Days together this year</p>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">∞</div>
+        <p>Memories created</p>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">100%</div>
+        <p>Worth it</p>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="back-btn">← Back</button>
+      <button class="next-btn">More Surprises →</button>
+    </div>
+  </div>
+
+  <!-- Screen 7: Photo Gallery (Updated) -->
+  <div class="screen">
+    <h2>Moments Through the Year</h2>
+    
+    <div class="gallery-container">
+      <div class="photo active">
+        <i class="fas fa-camera"></i>
+        <p>A special moment</p>
+      </div>
+      <div class="photo">
+        <i class="fas fa-heart"></i>
+        <p>Full of love</p>
+      </div>
+      <div class="photo">
+        <i class="fas fa-star"></i>
+        <p>Unforgettable</p>
+      </div>
+      <div class="photo">
+        <i class="fas fa-sun"></i>
+        <p>Bright future</p>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="back-btn">← Back</button>
+      <button class="next-btn">The Gift →</button>
+    </div>
+  </div>
+
+  <!-- Screen 8: Final Gift -->
+  <div class="screen">
+    <div class="gift-container">
+      <h2>Your Special Gift</h2>
+      
+      <div class="gift-box">
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-bow">🎀</div>
+        <div class="gift-content">
+          <p>🎁</p>
+        </div>
+      </div>
+
+      <div class="gift-message">
+        <h3 class="final-title">Happy New Year 2026! 🎆</h3>
+        
+        <div class="message-content">
+          <p class="message-line fade-line-1">
+            <span>No matter where life takes us,</span>
+          </p>
+          <p class="message-line fade-line-2">
+            <span>these moments will always stay.</span>
+          </p>
+          
+          <div class="divider"></div>
+          
+          <p class="message-line fade-line-3">
+            <span>Here's to more smiles,</span>
+          </p>
+          <p class="message-line fade-line-4">
+            <span>more growth, and more adventures.</span>
+          </p>
+          
+          <p class="message-line fade-line-5">
+            <span>And a beautiful year ahead.</span>
+          </p>
+        </div>
+        
+        <p class="signature">With all my love 💕</p>
+      </div>
+
+      <div class="button-group">
+        <button class="back-btn">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

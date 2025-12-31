@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>New Year 2026 — A Little Surprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      /* Mobile-first, Lofi-Aesthetic */
+      :root{--bg:#0f0a15;--soft:#ff85a1;--gold:#ffd700;--muted:#2a2340}
+      *{box-sizing:border-box;margin:0;padding:0}
+      html,body{height:100%}
+      body{
+        font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+        background:linear-gradient(180deg,var(--bg) 0%, #150e25 100%);
+        color:#fff;overflow:hidden;min-height:100vh;position:relative
+      }
+
+      /* star canvas covers back */
+      #starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+      /* container */
+      .app{position:relative;z-index:10;display:flex;align-items:center;justify-content:center;height:100vh;padding:20px}
+
+      /* card base */
+      /* make card visually minimal (no heavy boxed look) */
+      .card{width:100%;max-width:980px;background:transparent;border-radius:18px;padding:8px;border:0;backdrop-filter:none}
+
+      /* PHASE wrapper */
+      .phase{display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+      .phase.active{display:flex}
+
+      /* header text */
+      .lead{font-size:20px;color:rgba(255,255,255,0.9)}
+      .title{font-size:26px;font-weight:700;color:var(--soft);text-shadow:0 6px 24px rgba(255,133,161,0.08)}
+
+      /* Phase 1 heart */
+      .hold-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+      .hold-btn{width:160px;height:160px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,rgba(255,133,161,0.18),transparent);border:3px solid rgba(255,133,161,0.25);position:relative;box-shadow:0 10px 40px rgba(255,133,161,0.06);touch-action:none;user-select:none}
+      .hold-btn .heart{font-size:64px}
+      .progress-ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+      svg.ring{width:100%;height:100%;transform:rotate(-90deg)}
+
+      /* mini-game board */
+      .game-board{width:100%;max-width:720px;height:420px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.02));border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+      .cards-stack{position:absolute;left:50%;top:38%;transform:translate(-50%,-38%);display:flex;flex-direction:column;gap:12px;z-index:30}
+      .drag-card{width:300px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#111;font-weight:700;touch-action:none;user-select:none;box-shadow:0 8px 28px rgba(10,8,15,0.6);cursor:grab}
+      .drag-card.small{width:240px;height:54px}
+      /* gift centered */
+      .gift{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140px;height:140px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--soft),#ff6390);box-shadow:0 20px 60px rgba(255,133,161,0.18);transform-origin:center;cursor:pointer;z-index:25}
+      .gift .box{font-size:48px}
+
+      /* golden ticket */
+      .ticket{width:80%;max-width:520px;background:linear-gradient(90deg,#3a2b50, #2e1f3f);border:3px solid var(--gold);padding:18px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+      .ticket h3{color:var(--gold);letter-spacing:2px}
+      .btn{background:var(--soft);color:#0b0620;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;border:none}
+
+      /* gallery polaroids */
+      .gallery{width:260px;height:340px;position:relative;perspective:1000px}
+      .polaroid{position:absolute;width:100%;height:100%;border-radius:12px;background:#fff;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:0 14px 44px rgba(10,8,15,0.6);touch-action:none}
+      .polaroid img{width:100%;height:78%;object-fit:cover;border-radius:8px}
+      .polaroid .cap{margin-top:8px;color:#111;font-weight:600}
+
+      /* final card (3D book) */
+      .final-card{width:92%;max-width:760px;height:420px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.04));border-radius:16px;display:flex;align-items:center;justify-content:center;perspective:1400px}
+      .book{width:86%;height:88%;position:relative;transform-style:preserve-3d;cursor:pointer}
+      .book .cover{position:absolute;inset:0;background:linear-gradient(180deg,#32183a,#2a1430);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-weight:700;backface-visibility:hidden;transform-origin:left center}
+      .book .page{position:absolute;inset:8px;background:linear-gradient(180deg,#fff,#f3eef8);border-radius:8px;padding:22px;backface-visibility:hidden;transform-origin:left center;color:#111;overflow:auto}
+
+      /* confetti canvas */
+      #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+      /* helpers */
+      .center{display:flex;align-items:center;justify-content:center}
+      .muted{opacity:0.85;color:#ddd}
+
+      @media(min-width:900px){.hold-btn{width:200px;height:200px}.hold-btn .heart{font-size:86px}}
+      /* Photo "with love" animation */
+      .with-love { position: relative; overflow: visible; }
+      .with-love .love-bubble { position: absolute; pointer-events: none; animation: floatUp 2s ease-out forwards; font-size:18px; }
+      @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 0.95 } 100% { transform: translateY(-90px) scale(1.2); opacity: 0 } }
+      /* Pandu popup */
+      .pandu-popup{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(0.9);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));padding:18px;border-radius:14px;display:flex;align-items:center;gap:12px;box-shadow:0 18px 60px rgba(0,0,0,0.6);z-index:9999}
+      .pandu-popup .p-heart{font-size:36px;animation:popBeat 0.9s infinite}
+      .pandu-popup .p-label{font-weight:700;color:var(--soft);font-size:20px}
+      @keyframes popBeat{0%{transform:scale(1)}25%{transform:scale(1.18)}50%{transform:scale(0.98)}100%{transform:scale(1)}}
+    </style>
+  </head>
+  <body>
+    <canvas id="starCanvas"></canvas>
+    <div id="confetti"></div>
+    <!-- background little hearts running -->
+    <div id="bgHearts" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:1"></div>
+    <!-- wait overlay (hidden) -->
+    <div id="waitOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:none;align-items:center;justify-content:center;z-index:9998;">
+      <div style="text-align:center;color:#fff;padding:30px;border-radius:12px;max-width:90%;">
+        <div id="waitMsg" style="font-size:40px;font-weight:700;margin-bottom:12px">Please wait...</div>
+        <div id="waitCounter" style="font-size:32px;color:var(--soft)">20</div>
+      </div>
+    </div>
+
+    <div class="app">
+      <div class="card">
+        <!-- Phase 1: The Heart -->
+        <section id="p1" class="phase active">
+          <div class="lead muted">A special note</div>
+          <div class="title">A Few Words For You</div>
+          <div style="max-width:720px;margin-top:6px;color:rgba(255,255,255,0.85);opacity:0.95;text-align:center">This little moment is for Pandu — a small celebration of quiet mornings, gentle laughter and the simple love that grows every day. Hold the heart to begin the surprise.</div>
+          <div class="hold-wrap">
+            <div class="hold-btn" id="holdBtn" aria-label="Hold heart to continue">
+              <div class="heart">💝</div>
+              <div class="progress-ring" aria-hidden="true">
+                <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,0.06)" stroke-width="10" fill="none"></circle><circle id="ringProgress" cx="50" cy="50" r="45" stroke="url(#grad)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"></circle></svg>
+              </div>
+            </div>
+            <div class="muted">Tap & hold the heart — or click the heart to send a little love</div>
+          </div>
+        </section>
+
+        <!-- Phase 2: Mini-Game drag cards -->
+        <section id="p2" class="phase">
+          <div class="lead">Something is waiting for you</div>
+          <div class="muted">Move the little distractions aside</div>
+          <div class="muted" style="margin-top:6px;font-weight:600;opacity:0.95;">Drag each distraction away — the gift will glow when you're ready ✨</div>
+          <div class="game-board" id="gameBoard">
+            <div class="cards-stack" id="cardsStack"></div>
+            <div class="gift" id="gift" title="Open gift">
+              <div class="box">🎁</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phase 3: Golden Ticket -->
+        <section id="p3" class="phase">
+          <div class="ticket center">
+            <h3>GOLDEN TICKET</h3>
+            <div class="muted">Valid for every day ahead — Unlimited Love & Smiles</div>
+            <button class="btn" id="claimTicket">CLAIM TICKET</button>
+          </div>
+        </section>
+
+        <!-- Phase 4: Memory Gallery -->
+        <section id="p4" class="phase">
+          <div class="lead">Some moments of us with love </div>
+          <div class="gallery center" id="gallery"></div>
+          <div class="muted">Tap each photo to swipe to next</div>
+        </section>
+
+        <!-- Phase 5: Final Letter -->
+        <section id="p5" class="phase">
+          <div class="final-card center">
+            <div class="book" id="book">
+              <div class="cover center">Happy New Year 2026 🎆</div>
+              <div class="page" id="page">
+                <h2 style="color:#221;">A Letter From My Heart</h2>
+                <p style="line-height:1.6"></p>
+                <p style="margin-top:14px;color:#333;font-weight:600;">Pandu nuvu na life loki vachina tharavath ninuchi na life hey complete ga change iyadhi raa adhi yantha laga na world motham complete ga change iyadhi asllu nuvu vachi nandhku challa thanks pandu 🥺❤️ nuvu vachi hey nanu okka way pettava raaa leka pothey nenu poiundhey vadhini raa . Sare ley gani manam first ala yala no grthu undhi ha raa niku nenu ala aa Kalyani anukuni niku message chesanu 😅 nenu thannu anni annukoni hey nitho chesanu raa kani nuvu emo natho baga matldhava ala kani adhi chala raa nenu nuvu ala anni asllu annu ko ledhu ra 😄 kani adhi manaku challa special raa naku iythey mari raa nenu aka yepudhu annuko ledhu raa ala iyadhi anni kani dhani tharavath manam ala kucham kucham ga baga matldhatam manam manaku hey theliyakundha okka riki okka kru love cheyatm adhi challa ra 😄. Inka manam ala class lo signals tho matldhukovatam 😁inka nenu nitho yavariki theliayakundha photos thinatam 🤭😊 nenu class vinakundha nitho ninu chusthu undhatam avi ani challa bagundhi kadha raa inka nuvu emo nanu topper anata nenu ninu actually ga nuvu hey ley adhi inka mana madhilo teju koda raa 😀. 
+    Inka manam yavariki theliyakundha signal dhagara kalavatam manam slient ga love chesukovatam challa bagundhi kadha ra , Avunu pandu nenu ninu first time hug chesukundhi grthu undhi ha raa niku Apudu nuvu shock lo unva kani niku hey theliya kundha happy ga feel iyava kadha raa 🥹inka manam first kiss chesukundhi adhi date koda grthu undhi raa naku set 17 na hug chesukonidhi kurthu ledhu ra kani edhi baga gruthu undhi raa naku aa roju rain lo nuvu ala kucham thadhusthu manam baga close ga undhi inka aaa time ki Inka ala naku aa moment challa special raa naku adhi ala niku kiss chesanu inka ala ni hand pattukoni ala rain lo vacham kadha adhi challa bagundhi naku adhi favourite moment raa. 
+      Pandu nenu ni kosam ala mi inti dhagara unnanu Apudu akadha unnapudu antha nenu nitho undhi hey grthuku vachidhi raa 😓 inka nenu nikosam chesindhi prathi naku heart full ga anipinchidhi anni hey chesanu raa nuvu naku challa antey challa important iyapoyavu raa . 
+
+      Pandu nuvu antey naku challa eistam raa nenu ninu yepatiki vodhulu kovali anni nenu annukovatam ledhu raa naku nuvu kavali raa yepatiki nenu nitho ney undhali yepatiki raa algey nuvu antey naku challa challa challa eistam raa love u bangaram ❤️😘😘😘😘😘😘😘😘 .
+
+
+Last ga inka ei new year mana new life raa 🥺 manam baga undhali raa inka mana life eipati ninuchi hey Start iyadhi raa . Inka ei  year lo manam kalisi untam raa konni months thravatha naku nitho yepudhu yepudhu anni undhi raa 🥺😓 kani em iyana sare ninu vodhu ko lenu raaa naku nuvu kavali raa nuvu leka pothey anna thought hey na valla kavatam Ledhu raa 😣 kani naku nuvu untava anni baga nammakam undhi raa yandhku antey naku nuvu antey eistam raa niku koda inka manam kalisi undhatam raa .
+
+Pandu nuvu vachina tharavath nenu nitho challa cheyali raa nenu waiting ala cheyataniki apudhu nitho baga untanu raa avi anni eipudhu message lo kadhu kani apudhu nitho baga kalisi cheyali raa nitho baga romance cheyli nitho naga kalisi happy ga thiragali nitho Kalisi work cheyali apudhu nitho baga eidharam kalisi baga romance chesthu nitho baga kalisi manam eidhram kalisi fresh Avatam nenu niku roju thinipisthanu nitho night ninu hug chesukoni padhukovali mrng ninu hey chudhali niku kiss petti hey legusthanu raa ala antha nitho ala challa cheyali raa 🥹🥰 inka manam baga travel cheyli raa eidhram kalisi inka inka  so nuvu fast ga nanu marriage chesukuntey avi anni chedham .
+
+Waiting to marry u bangaram love u raa love u a lot bangaram 🥰😘😘😘😘.</p>
+                <!-- show uploaded photo here if present -->
+                <div style="width:220px;margin-top:14px;border-radius:10px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,0.4);">
+                  <img src="assets/user_photo.jpg" alt="Your photo" style="width:100%;height:auto;display:block;" onerror="this.style.display='none'">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="muted">Tap the card to read</div>
+        </section>
+
+        <!-- Phase 6: I Love You Bangaram (new intermediate page) -->
+        <section id="p6" class="phase">
+          <div class="lead">A special message</div>
+          <div style="max-width:760px;text-align:center;margin-bottom:18px;color:#ffe8f2;font-weight:600;font-size:24px">i love u bangaram ❤️</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:18px">
+            <div style="width:140px;height:100px;overflow:hidden;border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.4)"><img src="assets/photo2.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+            <div style="width:140px;height:100px;overflow:hidden;border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.4)"><img src="assets/photo3.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+            <div style="width:140px;height:100px;overflow:hidden;border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.4)"><img src="assets/photo5.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+          </div>
+          <div style="margin-top:6px;color:rgba(255,255,255,0.85);text-align:center">These moments mean everything to me. Every memory with you is precious.</div>
+          <button class="btn" id="nextFromILove" style="margin-top:22px;">Next</button>
+        </section>
+
+        <!-- Phase 7: Thank You Bangaram (at the end) -->
+        <section id="p7" class="phase">
+          <div class="lead">A little note — just for you</div>
+          <div style="max-width:760px;text-align:center;margin-bottom:18px;color:#ffe8f2;font-weight:600;font-size:20px">thanking you bangaram<br>naku thelsu mistakes unnay so sry baganarm</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:18px">
+            <div style="width:140px;height:100px;overflow:hidden;border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.4)"><img src="assets/final_photo.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+            <div style="width:140px;height:100px;overflow:hidden;border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.4)"><img src="assets/photo4.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+            <div style="width:140px;height:100px;overflow:hidden;border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.4)"><img src="assets/photo6.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+          </div>
+          <div style="margin-top:6px;color:rgba(255,255,255,0.85);text-align:center">For fun — some memories and silly snaps. If you want, edit captions below.</div>
+          <div style="display:flex;gap:12px;margin-top:22px;justify-content:center">
+            <button class="btn" id="goNextFinal">Go Next</button>
+            <button class="btn" id="theEndBtn">The End</button>
+          </div>
+        </section>
+
+        <!-- Phase 8: Final Message (The End) -->
+        <section id="p8" class="phase">
+          <div style="max-width:900px;text-align:center;padding:40px;color:#fff;line-height:1.8">
+            <div style="font-size:22px;margin-bottom:28px;color:#ffffff;font-weight:500">
+              No matter where life takes us,<br>these moments stay with me.
+            </div>
+            <div style="font-size:20px;margin-bottom:28px;color:#ffe8f2">
+              Through every distance, every silence,<br>my heart still finds you.
+            </div>
+            <div style="font-size:20px;margin-bottom:32px;color:#ffffff">
+              This isn't just a memory.<br>It's a feeling that never fades.
+            </div>
+            <div style="border-top:2px solid rgba(255,215,0,0.3);border-bottom:2px solid rgba(255,215,0,0.3);padding:24px;margin-bottom:28px">
+              <div style="font-size:24px;color:#ffd700;font-weight:700;margin-bottom:12px">నా భార్యకు పవిత్ర సూర్య ఇయర్ — na wife ki happy new raa</div>
+              <div style="font-size:18px;color:#ff85a1;font-weight:600">ఈ నూతన సంవత్సరం మన వాస్నిక కొత్త జీవితం ప్రారంభం బంగారం, love u raa</div>
+            </div>
+            <div style="font-size:18px;color:rgba(255,255,255,0.9);margin-bottom:28px;font-weight:500">
+              ❤️ Waiting to marry u bangaram ❤️<br>Love u forever 💕😘
+            </div>
+            <button class="btn" id="finalEnd" style="margin-top:20px;padding:12px 32px;font-size:16px">The End 🎆</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Hidden audio (starts on first user interaction) -->
+    <audio id="bgm" loop preload="auto">
+      <source src="https://assets.mixkit.co/active_storage/musics/511-02.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+      // Plan: discover phases dynamically so adding screens is simple
+      let phases = Array.from(document.querySelectorAll('.phase'));
+      let cur = 0;
+      function refreshPhases(){ phases = Array.from(document.querySelectorAll('.phase')); }
+      function show(n){ refreshPhases(); phases.forEach((p,i)=>p.classList.toggle('active',i===n)); cur=n }
+
+      // Star background (reactive)
+      const starCanvas = document.getElementById('starCanvas');
+      const ctx = starCanvas.getContext('2d');
+      let W=starCanvas.width=innerWidth, H=starCanvas.height=innerHeight;
+      window.addEventListener('resize',()=>{W=starCanvas.width=innerWidth;H=starCanvas.height=innerHeight;initStars()});
+      const stars=[];
+      function initStars(){stars.length=0;for(let i=0;i<120;i++){stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+0.4,alpha:Math.random()*0.8+0.2,dx:(Math.random()-0.5)*0.2,dy:(Math.random()-0.5)*0.2})}}
+      initStars();
+      let mx=W/2,my=H/2;
+      addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+      function draw(){ctx.clearRect(0,0,W,H);for(const s of stars){s.x+=s.dx + (mx-W/2)/10000; s.y+=s.dy + (my-H/2)/10000; if(s.x<0) s.x=W; if(s.x>W) s.x=0; if(s.y<0) s.y=H; if(s.y>H) s.y=0; ctx.globalAlpha=s.alpha; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill()} requestAnimationFrame(draw)}
+      draw();
+
+      // Background running hearts (small hearts that move horizontally)
+      function createBgHearts(count=12){
+        const container = document.getElementById('bgHearts');
+        container.innerHTML='';
+        for(let i=0;i<count;i++){
+          const h = document.createElement('div');
+          h.className = 'bg-heart';
+          h.style.position = 'absolute';
+          h.style.left = (-50 - Math.random()*200) + 'px';
+          h.style.top = (Math.random()*100) + '%';
+          h.style.fontSize = (12 + Math.random()*18) + 'px';
+          h.style.opacity = 0.6 + Math.random()*0.4;
+          h.style.transform = `translateX(0)`;
+          h.style.pointerEvents='none';
+          h.innerText = ['❤','💕','💖'][Math.floor(Math.random()*3)];
+          container.appendChild(h);
+          const dur = 8 + Math.random()*10;
+          gsap.to(h, { x: innerWidth + 400, duration: dur, ease: 'linear', delay: Math.random()*4, repeat: -1 });
+        }
+      }
+      createBgHearts(16);
+
+      // Background floating gifts occasionally
+      function spawnBackgroundGifts(){
+        const container = document.getElementById('bgHearts');
+        setInterval(()=>{
+          const g = document.createElement('div');
+          g.className='bg-gift'; g.style.position='absolute'; g.style.left=(Math.random()*100)+'%'; g.style.top=(60+Math.random()*30)+'%'; g.style.fontSize='20px'; g.style.opacity=0.9; g.innerText='🎁'; g.style.pointerEvents='none'; container.appendChild(g);
+          gsap.to(g,{y:-120,opacity:0,duration:3+Math.random()*2,ease:'power1.out',onComplete:()=>g.remove()});
+        },2500);
+      }
+      spawnBackgroundGifts();
+
+      // Soft background music: start on first interaction. Try local `assets/love_song.mp3` first, fallback to remote.
+      const bgm = document.getElementById('bgm');
+      function restoreBgmTime(){
+        try{
+          const t = parseFloat(localStorage.getItem('bgmTime')||'0');
+          if(!isNaN(t) && t>0) bgm.currentTime = Math.max(0,t-1);
+        }catch(e){}
+      }
+      // save periodically
+      setInterval(()=>{ try{ if(bgm && !isNaN(bgm.currentTime)) localStorage.setItem('bgmTime', String(bgm.currentTime)); }catch(e){} },1000);
+      function startMusic(){
+        try{ bgm.src = 'assets/love_song.mp3'; restoreBgmTime(); bgm.volume=0.25; bgm.play().catch(()=>{ bgm.src = 'https://cdn.pixabay.com/audio/2021/10/22/audio_3d0f7a6b0c.mp3'; restoreBgmTime(); bgm.play().catch(()=>{}); }); }catch(e){ }
+        document.removeEventListener('pointerdown',startMusic);
+      }
+      document.addEventListener('pointerdown',startMusic,{once:true});
+
+      // Phase 1: hold logic
+      const holdBtn = document.getElementById('holdBtn');
+      const ring = document.getElementById('ringProgress');
+      const FULL = 283; // circle circumference
+      let holdStart = 0, holdTimer=null;
+      // ensure SVG attributes are set
+      if (ring) {
+        ring.setAttribute('stroke-dasharray', FULL);
+        ring.setAttribute('stroke-dashoffset', FULL);
+      }
+      function setProgress(p){ if(ring) ring.setAttribute('stroke-dashoffset', String(Math.round(FULL*(1-p)))); }
+      function beginHold(){
+        if(cur!==0) return;
+        holdStart = performance.now();
+        if (ring) gsap.to(ring, { attr: { 'stroke-dashoffset': 0 }, duration: 2, ease: 'none' });
+        holdTimer = setTimeout(()=>{
+          gsap.fromTo(holdBtn,{scale:1},{scale:1.06,duration:0.4,yoyo:true,repeat:1});
+          nextPhase();
+        },2000);
+      }
+      function endHold(){
+        if(holdTimer){
+          clearTimeout(holdTimer);
+          holdTimer=null;
+          if (ring) gsap.to(ring, { attr: { 'stroke-dashoffset': FULL }, duration: 0.3, ease: 'power2.out' });
+        }
+      }
+      holdBtn.addEventListener('pointerdown',e=>{e.preventDefault(); beginHold();});
+      addEventListener('pointerup',endHold);
+      addEventListener('pointercancel',endHold);
+
+      // Click on inner heart to show Pandu popup and play a special love song
+      const innerHeart = holdBtn.querySelector('.heart');
+      function showPanduPopup(){
+        // if already exists, animate it
+        if(document.getElementById('panduPopup')){
+          const ex = document.getElementById('panduPopup'); gsap.fromTo(ex,{scale:0.95},{scale:1.05,duration:0.25,yoyo:true,repeat:1}); return;
+        }
+        const popup = document.createElement('div'); popup.id = 'panduPopup'; popup.className = 'pandu-popup';
+        const ph = document.createElement('div'); ph.className='p-heart'; ph.innerText='💘';
+        const label = document.createElement('div'); label.className='p-label'; label.innerText='Pandu';
+        popup.appendChild(ph); popup.appendChild(label);
+        document.body.appendChild(popup);
+        // small entry animation and auto-remove after 6s
+        gsap.fromTo(popup,{opacity:0,y:20,scale:0.9},{opacity:1,y:0,scale:1,duration:0.45,ease:'power2.out'});
+        setTimeout(()=>{gsap.to(popup,{opacity:0,y:-10,scale:0.9,duration:0.45,onComplete:()=>popup.remove()})},6000);
+
+        // Play a special love song (remote fallback)
+        try{
+          bgm.src = 'https://cdn.pixabay.com/download/audio/2021/12/15/audio_5f5b3b5be9.mp3?filename=soft-romantic-loop-11032.mp3';
+          bgm.volume = 0.28; bgm.play().catch(()=>{});
+        }catch(e){ }
+      }
+      innerHeart.addEventListener('click', (e)=>{ e.stopPropagation(); showPanduPopup(); });
+
+      // Advance to next
+      function nextPhase(){ if(cur<phases.length-1){ show(cur+1); if(cur+1===1) initCards(); if(cur+1===3) initGallery(); } }
+
+      // Phase 2: draggable cards
+      const cardsStack = document.getElementById('cardsStack');
+      const gift = document.getElementById('gift');
+      const distractions = ['Work','#Stress','Distance','Bad Days','Worries'];
+      function initCards(){cardsStack.innerHTML='';
+        // random colors
+        const colors=['#ffb3c6','#ffd1a9','#c2a3ff','#9ae6b4','#ffd3e0'];
+        distractions.forEach((t,i)=>{
+          const el=document.createElement('div');
+          el.className='drag-card';
+          el.textContent=t;
+          el.style.background=colors[i%colors.length];
+          el.style.transform=`translateY(${i*8}px)`;
+          el.style.zIndex=100-i;
+          // add small hint icon
+          const hint = document.createElement('div'); hint.style.position='absolute'; hint.style.left='12px'; hint.style.fontSize='12px'; hint.style.top='10px';
+          el.style.position='relative';
+          el.appendChild(hint);
+          cardsStack.appendChild(el);
+          makeDraggable(el);
+        });
+        // gentle floating/pulse for the gift to draw attention
+        try{ gsap.to(gift,{y:-8,duration:1.6,repeat:-1,yoyo:true,ease:'sine.inOut'}); }catch(e){}
+      }
+
+      function makeDraggable(el){let startX=0,startY=0,dx=0,dy=0,isDown=false;el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);isDown=true;startX=e.clientX;startY=e.clientY;el.style.cursor='grabbing'});
+        el.addEventListener('pointermove',e=>{if(!isDown) return; dx=e.clientX-startX; dy=e.clientY-startY; el.style.transform=`translate(${dx}px, ${dy}px) rotate(${dx/15}deg)`});
+        el.addEventListener('pointerup',e=>{el.releasePointerCapture(e.pointerId);isDown=false;el.style.cursor='grab'; if(Math.abs(dx)>120 || Math.abs(dy)>120){ // fling away
+            gsap.to(el,{x:dx*6,y:dy*6,rotation:dx/8,opacity:0,duration:0.7,onComplete:()=>{el.remove(); checkReveal()}})
+          } else { gsap.to(el,{x:0,y:0,rotation:0,duration:0.4,ease:'elastic.out(1,0.6)'}); }
+        });
+      }
+
+      function checkReveal(){ // if no more drag-card children -> show glow on gift
+        if(cardsStack.children.length===0){gsap.fromTo(gift,{scale:0.9,boxShadow:'0 2px 6px rgba(0,0,0,0.2)'},{scale:1.08,boxShadow:'0 20px 60px rgba(255,133,161,0.18)',duration:0.6,repeat:-1,yoyo:true});gift.addEventListener('click',openGift,{once:true})}}
+
+      // Confetti implementation (simple)
+      function openGift(){ // burst confetti, then show popup messages
+        burstConfetti(160);
+        gsap.to(gift,{scale:1.14,rotation:6,duration:0.22,yoyo:true,repeat:1,onComplete:()=>{gsap.to(gift,{scale:1,duration:0.3})}});
+        // show message popup with Telugu wishes first
+        showGiftPopup();
+      }
+
+      function showGiftPopup(){
+        const existing = document.getElementById('giftPopup'); if(existing) return;
+        const popup = document.createElement('div'); popup.id='giftPopup'; popup.style.position='fixed'; popup.style.left='50%'; popup.style.top='50%'; popup.style.transform='translate(-50%,-50%)'; popup.style.zIndex=9999; popup.style.padding='20px'; popup.style.borderRadius='14px'; popup.style.background='linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06))'; popup.style.boxShadow='0 20px 60px rgba(0,0,0,0.6)';
+        // Telugu wishes first
+        const telugu = document.createElement('div'); telugu.style.fontSize='20px'; telugu.style.color='#ffd6e8'; telugu.style.fontWeight='700'; telugu.style.marginBottom='10px';
+        telugu.innerText = 'పండుగ శుభాకాంక్షలు నా ప్రియతమకు'; // simple 'festival wishes' in Telugu — you can replace with desired wording
+        const en = document.createElement('div'); en.style.fontSize='18px'; en.style.color='#fff'; en.style.marginBottom='14px'; en.innerText = 'I love Pandu';
+        const emojis = document.createElement('div'); emojis.style.fontSize='28px'; emojis.innerHTML = '💗 &nbsp; 😘'; emojis.style.marginBottom='8px';
+        const closeBtn = document.createElement('button'); closeBtn.innerText='Close'; closeBtn.className='btn'; closeBtn.style.marginTop='12px';
+        popup.appendChild(telugu); popup.appendChild(en); popup.appendChild(emojis); popup.appendChild(closeBtn);
+        document.body.appendChild(popup);
+        gsap.fromTo(popup,{scale:0.8,opacity:0},{scale:1,opacity:1,duration:0.45,ease:'back.out(1.2)'});
+        // play short ending chime
+        const end = new Audio('https://assets.mixkit.co/active_storage/sfx/preview/mixkit-love-message-notification-2403.mp3'); end.volume=0.5; end.play().catch(()=>{});
+        closeBtn.addEventListener('click',()=>{gsap.to(popup,{scale:0.8,opacity:0,duration:0.35,onComplete:()=>popup.remove()}); setTimeout(()=>{nextPhase()},400)});
+      }
+
+      // Simple confetti using DOM particles
+      function burstConfetti(amount){const container=document.getElementById('confetti'); for(let i=0;i<amount;i++){const p=document.createElement('div');p.style.position='absolute';p.style.width='10px';p.style.height='14px';p.style.left=(gift.getBoundingClientRect().left + gift.clientWidth/2 + (Math.random()-0.5)*80)+'px';p.style.top=(gift.getBoundingClientRect().top + gift.clientHeight/2)+'px';p.style.background = ['#ffd700','#ff85a1','#ffe082','#c2a3ff'][Math.floor(Math.random()*4)];p.style.transform = `rotate(${Math.random()*360}deg)`;p.style.borderRadius='2px';p.style.zIndex=70;container.appendChild(p); const dx=(Math.random()-0.5)*800; const dy= - (200 + Math.random()*600); gsap.to(p,{x:dx,y:dy,rotation:(Math.random()*720),opacity:0,duration:1.6,ease:'power3.out',onComplete:()=>p.remove()})}}
+
+      // Phase 3 claim ticket
+      document.getElementById('claimTicket').addEventListener('click',()=>{gsap.to('#p3 .ticket',{y:-30,opacity:0,duration:0.6,onComplete:()=>nextPhase()})});
+
+      // Phase 4 gallery
+      const gallery = document.getElementById('gallery');
+      // Prefer user's uploaded image (place at assets/user_photo.jpg) followed by placeholders
+      const photos = [
+        'assets/user_photo.jpg',
+        'assets/photo1.jpg',
+        'assets/photo2.jpg',
+        'assets/photo3.jpg',
+        'assets/photo4.jpg',
+        'assets/photo5.jpg',
+        'assets/photo6.jpg',
+        'assets/photo7.jpg'
+      ];
+      function initGallery(){
+        gallery.innerHTML='';
+        // Show a small stacked set of polaroids in fixed order initially.
+        const visibleCount = Math.min(3, photos.length);
+        const extraPool = photos.slice(visibleCount); // images to pick from when swiping
+        // deterministic slight offsets for initial layout
+        const offsets = [ {x:-18,y:8,rot:-8,z:3}, {x:0,y:0,rot:0,z:4}, {x:18,y:-8,rot:6,z:5} ];
+        for(let i=0;i<visibleCount;i++){
+          const src = photos[i];
+          const el = document.createElement('div'); el.className='polaroid';
+          const off = offsets[i] || {x: (i-1)*10, y: (1-i)*6, rot:(i-1)*4, z:5+i};
+          el.style.zIndex = off.z;
+          el.style.left = '50%'; el.style.top = '50%';
+          el.style.transform = `translate(${off.x}px,${off.y}px) rotate(${off.rot}deg)`;
+          el.innerHTML = `<img src="${src}" alt="mem"><div class="cap" contenteditable="true">Your note here</div>`;
+          gallery.appendChild(el);
+          makePolaroidSwipe(el, extraPool);
+          addWithLoveEffect(el);
+        }
+        // Attach pool to gallery element for later use
+        gallery._extraPool = extraPool;
+      }
+      function makePolaroidSwipe(el, extraPoolRef){
+        let sx=0,sy=0,dx=0,dy=0,down=false;
+        el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);down=true;sx=e.clientX;sy=e.clientY});
+        el.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/20}deg)`});
+        el.addEventListener('pointerup',e=>{
+          el.releasePointerCapture(e.pointerId);down=false;
+          if(Math.abs(dx)>80){
+            const dir = dx<0 ? 'left' : 'right';
+            const rect = el.getBoundingClientRect();
+            spawnSwipeEffects(rect, dir);
+            // move aside but keep in frame: animate to side and mark moved
+            const moveX = dir==='left' ? - (rect.left + rect.width) + 40 : (window.innerWidth - rect.left) + 40;
+            gsap.to(el,{x:moveX,y:dy,rotation:dx/8,opacity:0.95,duration:0.6, ease:'power3.out', onComplete:()=>{
+              el.classList.add('moved');
+              // after swiping, if we have extras, add a random one into the stack
+              const pool = gallery._extraPool || extraPoolRef || [];
+              if(pool && pool.length>0){
+                const idx = Math.floor(Math.random()*pool.length);
+                const src = pool.splice(idx,1)[0];
+                const newEl = document.createElement('div'); newEl.className='polaroid';
+                // place it slightly above center
+                const rx = (Math.random()-0.5)*28; const ry = (Math.random()-0.5)*18; const rot = (Math.random()-0.5)*12;
+                newEl.style.left='50%'; newEl.style.top='50%'; newEl.style.transform=`translate(${rx}px,${ry}px) rotate(${rot}deg)`;
+                newEl.style.zIndex = 20;
+                newEl.innerHTML = `<img src="${src}" alt="mem"><div class="cap" contenteditable="true">Your note here</div>`;
+                gallery.appendChild(newEl);
+                makePolaroidSwipe(newEl, pool);
+                addWithLoveEffect(newEl);
+              }
+              if(!gallery.querySelector('.polaroid:not(.moved)')) setTimeout(()=>nextPhase(),700);
+            }})
+          } else {
+            gsap.to(el,{x:0,y:0,rotation:0,duration:0.5,ease:'elastic.out(1,0.6)'});
+          }
+        });
+      }
+
+      // spawn small hearts/gifts when a photo is swiped away
+      function spawnSwipeEffects(rect, direction){
+        const container = document.getElementById('confetti');
+        const items = ['💖','💘','🎁','💕','💝'];
+        const cx = rect.left + rect.width/2;
+        const cy = rect.top + rect.height/2;
+        for(let i=0;i<18;i++){
+          const p = document.createElement('div');
+          p.style.position='absolute'; p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.zIndex = 80; p.style.pointerEvents='none'; p.style.fontSize = (10 + Math.random()*16) + 'px'; p.innerText = items[Math.floor(Math.random()*items.length)];
+          container.appendChild(p);
+          const dx = (direction==='left' ? -1 : 1) * (100 + Math.random()*400);
+          const dy = - (50 + Math.random()*300);
+          gsap.to(p,{x:dx + (Math.random()-0.5)*60, y:dy, rotation:Math.random()*720, opacity:0, duration:1.2 + Math.random()*0.8, ease:'power3.out', onComplete:()=>p.remove()});
+        }
+      }
+
+      // If a polaroid contains the user's photo, add little heart bubbles for "with love" effect
+      function addWithLoveEffect(el){
+        if(!el) return;
+        const img = el.querySelector('img');
+        if(!img) return;
+        const src = img.getAttribute('src')||'';
+        if(src.includes('user_photo')){
+          // spawn occasional hearts around the image
+          const spawn = () => {
+            const b = document.createElement('div'); b.className='love-bubble'; b.innerText = ['💖','💕','💘'][Math.floor(Math.random()*3)];
+            const rect = el.getBoundingClientRect();
+            b.style.left = (Math.random()*60 + 10) + '%';
+            b.style.bottom = '12%';
+            el.appendChild(b);
+            setTimeout(()=>b.remove(),2200);
+          };
+          const iv = setInterval(spawn, 700);
+          el.addEventListener('removed', ()=> clearInterval(iv));
+          // also spawn a few immediately
+          spawn(); spawn();
+        }
+      }
+
+      // Phase 5: book opening
+      const book = document.getElementById('book');
+      let opened=false;
+      book.addEventListener('click',()=>{
+        if(opened) return; opened=true;
+        const cover = book.querySelector('.cover'); const page = document.getElementById('page');
+        gsap.to(cover,{rotationY:-160,duration:1.1,transformOrigin:'left center',ease:'power3.inOut'});
+        gsap.fromTo(page,{scale:0.98,opacity:0},{opacity:1,scale:1,duration:1,delay:0.6});
+      });
+
+      // Add Next button at bottom of letter page, disabled until scrolled to bottom
+      const nextBtn = document.createElement('button'); nextBtn.className='btn'; nextBtn.id='letterNext'; nextBtn.innerText='Next'; nextBtn.style.marginTop='18px'; nextBtn.disabled = true; nextBtn.style.opacity = 0.5;
+      const pageEl = document.getElementById('page'); pageEl.appendChild(nextBtn);
+      // enable when user scrolls to bottom of pageEl
+      pageEl.addEventListener('scroll', ()=>{
+        if(pageEl.scrollTop + pageEl.clientHeight >= pageEl.scrollHeight - 10){ nextBtn.disabled=false; nextBtn.style.opacity=1; }
+      });
+      // on clicking next, go to the next phase (thank-you page)
+      nextBtn.addEventListener('click', ()=>{
+        nextPhase();
+      });
+
+      function showFinalMessage(){
+        // create full-screen final page
+        const final = document.createElement('div'); final.id='finalMessage'; final.style.position='fixed'; final.style.inset='0'; final.style.background='linear-gradient(180deg,rgba(15,6,20,0.98),rgba(26,14,38,0.98))'; final.style.display='flex'; final.style.alignItems='center'; final.style.justifyContent='center'; final.style.zIndex=9999; final.style.padding='30px';
+        const card = document.createElement('div'); card.style.maxWidth='960px'; card.style.color='#fff'; card.style.textAlign='center'; card.style.padding='28px'; card.style.borderRadius='14px';
+        const msg = document.createElement('div'); msg.style.fontSize='20px'; msg.style.lineHeight='1.8'; msg.innerHTML = `No matter where life takes us,<br>these moments stay with me.<br><br>Through every distance, every silence,<br>my heart still finds you.<br><br>This isn’t just a memory.<br>It’s a feeling that never fades.`;
+        const highlight = document.createElement('div'); highlight.style.marginTop='18px'; highlight.innerHTML = `<div style="font-size:22px;color:#ffd700;font-weight:700;">నా భార్యకు హ్యాపీ న్యూ ఇయర్ — na wife ki happy new raa</div><div style="font-size:20px;color:#ff85a1;margin-top:8px;font-weight:700;">ఈ నూతన సంవత్సరం మన వాస్నిక కొత్త జీవితం ప్రారంభం బంగారం, love u raa</div>`;
+        card.appendChild(msg); card.appendChild(highlight);
+        final.appendChild(card); document.body.appendChild(final);
+        gsap.fromTo(card,{y:20,opacity:0},{y:0,opacity:1,duration:0.7,ease:'power2.out'});
+      }
+
+      // helper: move to p2 on small tap from p1 if hold completed
+      // (we already call nextPhase in hold timeout)
+
+      // open initial state
+      show(0);
+
+      // wire thank-you page buttons (if present)
+      try{
+        const nextFromILove = document.getElementById('nextFromILove');
+        const goNextFinal = document.getElementById('goNextFinal');
+        const theEndBtn = document.getElementById('theEndBtn');
+        const finalEnd = document.getElementById('finalEnd');
+        if(nextFromILove) nextFromILove.addEventListener('click', ()=>{ nextPhase(); });
+        if(goNextFinal) goNextFinal.addEventListener('click', ()=>{ nextPhase(); }); // go to Phase 8
+        if(theEndBtn) theEndBtn.addEventListener('click', ()=>{ nextPhase(); }); // go to Phase 8
+        if(finalEnd) finalEnd.addEventListener('click', ()=>{ 
+          // final button: show celebratory overlay
+          showFinalOverlay();
+        });
+      }catch(e){}
+
+      // ensure gift doesn't show until cards cleared
+      gift.addEventListener('click',()=>{/* safe guard in case */});
+
+      // expose init on load
+      window.initCards = initCards;
+
+      // small usability: if user skips hold by tapping (accessibility), allow quick forward
+      document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ') nextPhase()});
+    </script>
+  </body>
+</html>
+</html>

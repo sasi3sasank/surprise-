@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>QR Code for Hold Surprise Demo</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0a15, #1a1a2e);
+      margin: 0;
+      color: #ffffff;
+    }
+    .container {
+      text-align: center;
+      background: rgba(255, 122, 162, 0.1);
+      padding: 40px;
+      border-radius: 20px;
+      border: 2px solid #ff7aa2;
+      backdrop-filter: blur(10px);
+    }
+    h1 {
+      color: #ffd6e8;
+      margin-bottom: 10px;
+    }
+    #qrcode {
+      margin: 30px 0;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .url {
+      font-size: 16px;
+      color: #ff7aa2;
+      word-break: break-all;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+    .instructions {
+      margin-top: 30px;
+      font-size: 14px;
+      opacity: 0.8;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💝 Hold Surprise Demo</h1>
+    <p>Scan this QR code with your phone to test the surprise</p>
+    <div id="qrcode"></div>
+    <div class="url" id="url-display"></div>
+    <!-- Background music for QR preview (will try to autoplay) -->
+    <audio id="bgm" loop>
+      <source src="https://assets.mixkit.co/active_storage/musics/511-02.mp3" type="audio/mpeg">
+    </audio>
+    <div class="music-control" style="position:relative; margin-top:12px;">
+      <button id="musicToggle" title="Toggle Music">
+        <i class="fas fa-music"></i>
+      </button>
+    </div>
+
+    <!-- Small images section (placeholders) -->
+    <div class="images-section" style="margin-top:20px;">
+      <img src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=300&h=200&fit=crop" alt="mem1">
+      <img src="https://images.unsplash.com/photo-1516738901601-ba67fde92c27?w=300&h=200&fit=crop" alt="mem2">
+      <img src="https://images.unsplash.com/photo-1511379938547-c1f69b13d835?w=300&h=200&fit=crop" alt="mem3">
+    </div>
+    <div class="instructions">
+      <p><strong>💡 How to Test:</strong></p>
+      <p>1️⃣ Scan the QR code with your phone camera</p>
+      <p>2️⃣ Tap the link that appears</p>
+      <p>3️⃣ Hold the ❤️ button for 2 seconds</p>
+      <p>4️⃣ Enjoy the beautiful experience!</p>
+      <p style="margin-top: 20px; color: #ff006e;">⚠️ Make sure both devices are on the same WiFi network</p>
+    </div>
+  </div>
+
+  <script>
+    // Try to get local IP
+    const getLocalIP = async () => {
+      try {
+        const response = await fetch('http://localhost:8000');
+        return 'http://localhost:8000/interactive.html';
+      } catch (e) {
+        return 'http://192.168.x.x:8000/interactive.html';
+      }
+    };
+
+    // For local network, use hostname
+    const urls = [
+      'http://sasank.local:8000/interactive.html',
+      'http://localhost:8000/interactive.html',
+      'http://127.0.0.1:8000/interactive.html'
+    ];
+
+    // Try to detect IP from network info
+    const getIPAddress = async () => {
+      try {
+        const ws = new WebSocket('ws://echo.websocket.org/', ['soap', 'wamp']);
+        return new Promise((resolve) => {
+          ws.onopen = () => {
+            const sock = ws._socket;
+            const addr = sock.localAddress;
+            ws.close();
+            resolve('http://' + addr.split('.').slice(0, 3).join('.') + '.X:8000/interactive.html');
+          };
+          ws.onerror = () => {
+            resolve(urls[0]);
+          };
+        });
+      } catch (e) {
+        return urls[0];
+      }
+    };
+
+    // Use the local hostname URL (most reliable on same network)
+    const url = 'http://sasank.local:8000/interactive.html';
+    
+    new QRCode(document.getElementById('qrcode'), {
+      text: url,
+      width: 300,
+      height: 300,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    document.getElementById('url-display').textContent = url;
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
